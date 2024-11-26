@@ -1,10 +1,15 @@
 import React from 'react';
 import {ImageBackground} from 'react-native';
-import { createStackNavigator } from '@react-navigation/stack';
 import RegisterScreen from './RegisterScreen';
 import LoginScreen from './LoginScreen';
 import AuthSelectionScreen from './AuthSelectionScreen';
+
+// import { createNativeStackNavigator } from '@react-navigation/native-stack';
+// const Stack = createNativeStackNavigator();
+
+import { createStackNavigator } from '@react-navigation/stack';
 const Stack = createStackNavigator();
+
 const AuthNavigator = () => {
   return (
       <Stack.Navigator screenOptions={{ headerShown: false}}>

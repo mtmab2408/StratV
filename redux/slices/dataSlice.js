@@ -5,17 +5,23 @@ import errorDetails from '../../helpers/errorDetails';
 
 // Async thunks for data fetching
 export const fetchMaps = createAsyncThunk('data/fetchMaps', async () => {
-  const response = await axios.get(`${siteUrl}/maps`);
+  const response = await axios.get(`${siteUrl}/api/maps`);
+  console.log('fetchMaps response');
+  console.log(response.data);
   return response.data.data;
 });
 
 export const fetchAgentTypes = createAsyncThunk('data/fetchAgentTypes', async () => {
-  const response = await axios.get(`${siteUrl}/agenttypes`);
+  const response = await axios.get(`${siteUrl}/api/agenttypes`);
+  console.log('fetchAgentTypes response');
+  console.log(response.data);
   return response.data.data;
 });
 
 export const fetchAgents = createAsyncThunk('data/fetchAgents', async () => {
-  const response = await axios.get(`${siteUrl}/agents`);
+  const response = await axios.get(`${siteUrl}/api/agents`);
+  console.log('fetchAgents response');
+  console.log(response.data);
   return response.data.data;
 });
 
@@ -28,6 +34,7 @@ const dataSlice = createSlice({
     allAgents: [],
     loading: false,
     error: null,
+    lineups:[]
   },
   reducers: {},
   extraReducers: (builder) => {

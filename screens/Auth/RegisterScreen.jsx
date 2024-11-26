@@ -1,4 +1,5 @@
 import React, { useState, useContext } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import 'react-native-gesture-handler';
 import { StyleSheet, Text, View , TextInput, ImageBackground, TouchableOpacity, Image } from 'react-native';
@@ -7,17 +8,20 @@ import background from '../../helpers/background';
 import siteUrl from '../../helpers/siteUrl';
 import errorDetails from '../../helpers/errorDetails';
 import postData from '../../helpers/axiosReq';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppContext from "../../helpers/context";
+import { useToast } from 'react-native-toast-notifications';
 
 
 const Register = () =>{
+  const toast = useToast();
 
-  const { authSuccessful, logoutSuccessful } = useContext(AppContext);
+  const { authSuccessful, setUser } = useContext(AppContext);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const [isLoading, setIsLoading] = useState(false);
 
   async function storeUserSession(value) {
     try {
@@ -29,8 +33,7 @@ const Register = () =>{
   }
 
   const register = async () => {
-    console.log()
-
+    setIsLoading(true);
     axios.post(`${siteUrl}/api/register`, {
       name: name,
       email: email,
@@ -38,12 +41,20 @@ const Register = () =>{
     })
       .then(async function ({ data }) {
         if (data.success && data.data.error) {
-          Alert.alert('Error', 'Invalid credentials. Please try again.');
+          toast.show('Error Occured, Try Again.', {
+            type: 'danger',
+          });
         } else {
-          console.log(data);
+          toast.show('Welcome! :)', {
+            type: 'success',
+          });
           await storeUserSession(data.data.token);
-          authSuccessful();
+          setUser({...data.data.user, token: data.data.token});
+          setTimeout(()=>{
+            authSuccessful();
+          },500)
         }
+        setIsLoading(false);
       })
       .catch(error => {
         console.log(error);
@@ -65,30 +76,33 @@ const Register = () =>{
                     <Text style={{fontFamily:'dinnextw1g_medium', fontSize:26}}>StartV</Text>
                   </View>
                 </View>
-                <Text>
-                  {name} {email} {password}
-                </Text>
               <TextInput
+                editable={!isLoading}
                 style={styles.input}
                 placeholder="Name" 
                 placeholderTextColor="#adadad"
                 onChangeText={setName}
               />
               <TextInput
+                editable={!isLoading}
                 style={styles.input}
                 placeholder="Email"
                 placeholderTextColor="#adadad"
                 onChangeText={setEmail}
               />
               <TextInput
+                editable={!isLoading}
                 style={styles.input}
                 placeholder="Password"
                 placeholderTextColor="#adadad"
                 onChangeText={setPassword}
               />
                 <View style={{flexDirection :'row' , justifyContent:'center'}} >
-                  <TouchableOpacity style={styles.button} onPress={register}>
-                    <Text style={styles.buttonText}>SIGN UP</Text>
+                  <TouchableOpacity style={[styles.button, isLoading && { opacity:0.75 }]} disabled={isLoading} onPress={register}>
+                    <View style={{flexDirection:'row',justifyContent:'center',alignContent:'center'}}>
+                      <Text style={styles.buttonText}>SIGNUP</Text>
+                      {isLoading && <ActivityIndicator color={'#fff'} style={{paddingLeft:3}}/>}
+                    </View>
                   </TouchableOpacity>
                 </View>
 
@@ -114,7 +128,7 @@ const styles = StyleSheet.create({
     input: {
       marginBottom: 20,
       paddingHorizontal: 18,
-      paddingVertical: 8,
+      paddingVertical: 13,
       color:'#000a',
       backgroundColor:'#f8f8f8',
       fontSize:14,

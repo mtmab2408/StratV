@@ -3,12 +3,12 @@ import { NavigationContainer } from '@react-navigation/native';
 import axios from 'axios';
 import AppContext from "../helpers/context";
 
-
 import WaitingScreen from "../screens/WaitingScreen";
 import AuthNavigator from "../screens/Auth/AuthNavigator";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import BottomTabNavigator from "./BottomTabNavigator";
 import siteUrl from "../helpers/siteUrl";
+import { StatusBar } from "react-native";
 
 
 const AppNavigator = (props) => {
@@ -29,14 +29,12 @@ const AppNavigator = (props) => {
             }
           })
             .then(response => {
-              console.log('response.data')
-              console.log(response.data)
               if (response.data.email) {
-                setIsAuth(true);
-                setUser(response.data.user);
+                setUser({...response.data, token:token});
                 if (response.data.token) {
                   AsyncStorage.setItem('user_token', JSON.stringify(response.data.token));
                 }
+                setIsAuth(true);
               } else {
                 setIsAuth(false);
               }
@@ -65,15 +63,19 @@ const AppNavigator = (props) => {
 
   useEffect(()=>{
     setTimeout(()=>{
-      authSuccessful();
-      // retrieveUserSession();
+      // authSuccessful();
+      retrieveUserSession();
     },500)
   },[])
   
 
   return (
-    <AppContext.Provider value={{authSuccessful, logoutSuccessful}}>
+    <AppContext.Provider value={{authSuccessful, logoutSuccessful, user, setUser}}>
       <NavigationContainer>
+          <StatusBar 
+            barStyle="light-content"  
+            backgroundColor="#000" 
+          />
           {isAuth == null && <WaitingScreen />}
           {isAuth && <BottomTabNavigator />}
           {!isAuth && isAuth != null && <AuthNavigator />}

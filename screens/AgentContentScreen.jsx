@@ -1,48 +1,17 @@
 import React, {useEffect, useRef, useState} from 'react'
 import { View,Text, StyleSheet, TouchableOpacity, ScrollView, Button, ImageBackground, Image } from 'react-native'
 import { useNavigation } from '@react-navigation/native';
-import { Video, ResizeMode } from 'expo-av';
 import background from '../helpers/background';
 import siteUrl from '../helpers/siteUrl';
-import YoutubePlayer from "react-native-youtube-iframe";
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import postData from '../helpers/axiosReq';
 
-const AgentContentScreen = ({route, navigation}) => {
+const AgentContentScreen = ({route}) => {
 
-  const allLineups = [
-    {
-      id:1,
-      name:'lineup 1',
-      description:'dummy desc',
-      video_path:`${siteUrl}/videos/1.mp4`,
-      ability_id:38,
-      views:3,
-    },
-    {
-      id:2,
-      name:'lineup 2',
-      description:'dummy desc',
-      video_path:`${siteUrl}/videos/2.mp4`,
-      ability_id:39,
-      views:5,
-    },
-    {
-      id:3,
-      name:'lineup 3',
-      description:'dummy desc',
-      video_path:`${siteUrl}/videos/1.mp4`,
-      ability_id:40,
-      views:6,
-    },
-    {
-      id:4,
-      name:'lineup 4',
-      description:'dummy desc',
-      video_path:`${siteUrl}/videos/2.mp4`,
-      ability_id:41,
-      views:5,
-    }
-  ]
+  const navigation = useNavigation();
+  const tabBarHeight = useBottomTabBarHeight();
 
+  const [allLineups] = useState(route.params.lineups ?? []);
   const [filteredLineups, setFilteredLineups] = useState(allLineups);
   const [activeAbility, setActiveAbility] = useState('');
   const [agentAbilities] = useState(route.params.abilities ?? []);
@@ -50,6 +19,13 @@ const AgentContentScreen = ({route, navigation}) => {
   const [selectedAgent] = useState(route.params.agent ?? '');
   const [agentImg] = useState(route.params.agentImg ?? '');
   const [mapImg] = useState(route.params.mapImg ?? '');
+
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+
+  const onLayout = (event) => {
+    const { width, height } = event.nativeEvent.layout;
+    setDimensions({ width, height });
+  };
 
   useEffect(()=>{
     console.log(route.params);
@@ -65,6 +41,13 @@ const AgentContentScreen = ({route, navigation}) => {
       setFilteredLineups(allLineups.filter(v=>v.ability_id == ability))
     }
 
+  }
+
+  const vote = async (lineupId, upVote) => {
+    console.log('here');
+    const data = await postData(`${siteUrl}/api/vote`, { lineupId: lineupId, upVote:upVote });
+    console.log('vote response')
+    console.log(data);
   }
 
   const AbilityFilterComponent = ({ability}) => {
@@ -83,10 +66,10 @@ const AgentContentScreen = ({route, navigation}) => {
   return (
     <View style={{flex:1}}>
       <ImageBackground source={background.src} style={{flex:1}}>
-        <View style={{backgroundColor:'#000000cc', flex:1}}>
+        <View style={{backgroundColor:'#000000cc', flex:1, paddingBottom: tabBarHeight}}>
           <View style={styles.navbar}>
             <ImageBackground source={{uri:mapImg}} style={{flex:1, flexDirection:'row', borderBottomWidth:1, borderColor:'#fff'}}>
-              <TouchableOpacity onPress={()=>navigation.navigate('SelectionScreen')} style={{flex:1, justifyContent:'center',}}>
+              <TouchableOpacity onPress={()=>navigation.goBack()} style={{flex:1, justifyContent:'center',}}>
                 <Image source={require('../assets/back.png')} style={{width:25, height:25, marginLeft:15}} />
               </TouchableOpacity>
               <View style={{flex:1, justifyContent:'center', alignItems:'center'}}>
@@ -111,15 +94,31 @@ const AgentContentScreen = ({route, navigation}) => {
           </View>
           <ScrollView style={{flex:1, paddingTop:5}}>
                 {
-                  filteredLineups.map((vid,id)=>{
+                  filteredLineups.map((lineup,id)=>{
                     return(
-                      <View style={styles.videoContainer} key={id}>
+                      <View style={styles.videoContainer} key={lineup.id+"_"+id}>
                         <View style={{width:'100%', flex:1}}>
-                          <YoutubePlayer       
+                          <TouchableOpacity style={styles.video}  onLayout={onLayout} onPress={()=>navigation.navigate('VideoScreen',{selectedMap,mapImg,agentImg})}>
+                            <Image
+                              source={{uri:`${siteUrl}/thumbnails/1.png`}}
+                              style={{borderRadius:8, width:dimensions.width, height: dimensions.height, borderWidth:1, borderColor:'#fff'}}
+                            />
+                            {/* <Image
+                              source={{uri:`${siteUrl}/imgs/maps/Ascent.png`}}
+                              style={{borderRadius:8, width:dimensions.width, height: dimensions.height, borderWidth:1, borderColor:'#fff'}}
+                            /> */}
+                            <View style={{position:'absolute', width:'100%', height:'100%', alignItems:'center', justifyContent:'center'}}>
+                              <View style={{backgroundColor:'#fff',height:50, width:50, alignItems:'center', justifyContent:'center', borderRadius:100}}>
+                                <Image source={require('../assets/play-button.png')} style={{width:50, height:50}}/>
+                              </View>
+                            </View>
+                          </TouchableOpacity>
+                          {/* <YoutubePlayer       
                             height={220} 
                             viewContainerStyle={styles.video}  
-                            videoId={"9Jrc3C6wj28"}    
-                          />
+                            videoId={"9Jrc3C6wj28"}
+                            resumePlayAndroid={false}    
+                          /> */}
                         </View>
                         <View style={{flex:1}}>
                           <View style={{flexDirection:'row'}}>
@@ -127,8 +126,8 @@ const AgentContentScreen = ({route, navigation}) => {
                               <Text style={styles.videoDescription}>One Way on Ascent A side</Text>
                             </View>
                             <View style={{width:'30%', flexDirection:'row', justifyContent:'flex-end', alignItems:'center'}}>
-                              <TouchableOpacity style={styles.iconContainer}><Image source={require('../assets/up-arrow.png')} style={styles.icons}/><Text style={styles.iconText}>1</Text></TouchableOpacity>
-                              <TouchableOpacity style={styles.iconContainer}><Image source={require('../assets/down-arrow.png')} style={styles.icons}/><Text style={styles.iconText}>1</Text></TouchableOpacity>
+                              <TouchableOpacity style={styles.iconContainer} onPress={()=>vote(lineup.id, true)}><Image source={require('../assets/up-arrow.png')} style={styles.icons}/><Text style={styles.iconText}>1</Text></TouchableOpacity>
+                              <TouchableOpacity style={styles.iconContainer} onPress={()=>vote(lineup.id, false)}><Image source={require('../assets/down-arrow.png')} style={styles.icons}/><Text style={styles.iconText}>1</Text></TouchableOpacity>
                             </View>
                           </View>
                             <View style={{width:'100%', alignItems:'flex-start'}}>
@@ -189,23 +188,21 @@ const styles = StyleSheet.create({
     alignItems:'center'
   },
   video:{
+    flex:1,
+    // maxWidth:600,
     width:'100%',
-    height:'100%',
-    aspectRatio:16/9,
-    backgroundColor:'green',
     borderRadius:8,
-    borderWidth:1,
-    borderColor:'#ffffff22',
-    marginBottom:10
+    marginBottom:10,
+    aspectRatio:16/9
   },
   videoContainer:{
-    backgroundColor:'#efefef66', 
+    backgroundColor:'#efefefab', 
     // backgroundColor:'#5d5e62cc', 
     flex:1, 
     marginBottom:15, 
-    marginHorizontal:10, 
+    // marginHorizontal:10, 
     padding:12, 
-    borderRadius:8,
+    // borderRadius:8,
     borderWidth:1,
     borderColor:'#fff'
   },

@@ -1,4 +1,5 @@
 const backgrounds = [
+    // { src:require('../assets/background_images/black.png') },
     { src:require('../assets/background_images/astra.png') },
     { src:require('../assets/background_images/breach.png') },
     { src:require('../assets/background_images/brimstone.png') },
@@ -22,7 +23,7 @@ const backgrounds = [
 
 let background;
 background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-// background = backgrounds[2];
+// background = backgrounds[0];
 
 
 export default background;

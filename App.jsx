@@ -1,13 +1,18 @@
-import React, { useEffect, useState } from 'react';
 import 'react-native-gesture-handler';
+import 'react-native-reanimated'
+import React, { useEffect, useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet, Text} from 'react-native';
 import AppNavigator from './navigation/AppNavigator';
+import { enableScreens } from 'react-native-screens';
 import * as Font from 'expo-font';
 import WaitingScreen from './screens/WaitingScreen';
 import background from './helpers/background';
 import { Provider } from 'react-redux';
 import store from './redux/store';
+import * as ScreenOrientation from 'expo-screen-orientation';
+import { MenuProvider } from 'react-native-popup-menu';
+import { ToastProvider } from 'react-native-toast-notifications';
 
 const fetchFonts = () => {
 
@@ -22,6 +27,8 @@ const fetchFonts = () => {
 };
 
 export default function App() {
+  enableScreens();
+  
   const img = `./assets/background_images/${background}`;
 
   const [fontLoaded, setFontLoaded] = useState(false);
@@ -33,6 +40,8 @@ export default function App() {
     };
 
     loadFonts();
+
+    ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
   }, []);
 
   if (!fontLoaded) {
@@ -44,9 +53,13 @@ export default function App() {
     <SafeAreaProvider
     style={{...styles.container}}>
       <SafeAreaView style={{...styles.container}}>
-        <Provider store={store}>
-          <AppNavigator />
-        </Provider>
+        <ToastProvider>
+          <Provider store={store}>
+            <MenuProvider>
+              <AppNavigator />
+            </MenuProvider>
+          </Provider>
+        </ToastProvider>
       </SafeAreaView>
     </SafeAreaProvider>
 

@@ -1,12 +1,10 @@
 import { View, Text, ImageBackground, TouchableOpacity, Image, StyleSheet } from 'react-native'
 import background from '../helpers/background';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import React,{useContext} from 'react'
 import AppContext from '../helpers/context';
-import { useNavigation } from '@react-navigation/native';
+import siteUrl from '../helpers/siteUrl';
 
 const SettingsScreen = ({navigation}) => {
     const tabBarHeight = useBottomTabBarHeight();
@@ -29,15 +27,14 @@ const SettingsScreen = ({navigation}) => {
 
                     </View>
                 </View>
-                <View style={{padding:10, flex:1}}>
+                <View style={{paddingVertical:10, paddingHorizontal:0, flex:1}}>
                     <View style={styles.card}>
                         <Text style={styles.pagelinkHeader}>Account</Text>
                         <View>
                             <TouchableOpacity style={styles.pageBtn} onPress={()=>navigation.navigate('ProfileScreen')}>
-                                <Ionicons
-                                    name={'person-circle-outline'}
-                                    size={30}
-                                    color={'#fff'}
+                                <Image
+                                    source={{uri:`${siteUrl}/imgs/abilities/From_the_Shadows.webp`}}
+                                    style={styles.settingsIcons}
                                 />
                                 <View style={{alignItems:'center', justifyContent:'space-between', flexDirection:'row', flex:1}}>
                                     <Text style={styles.pagelinks}>Profile</Text>
@@ -47,13 +44,12 @@ const SettingsScreen = ({navigation}) => {
                         </View>
                         <View>
                             <TouchableOpacity style={styles.pageBtn} onPress={()=>navigation.navigate('PasswordScreen')}>
-                                <Ionicons
-                                    name={'lock-closed'}
-                                    size={30}
-                                    color={'#fff'}
+                                <Image
+                                    source={{uri:`${siteUrl}/imgs/abilities/Lockdown.webp`}}
+                                    style={styles.settingsIcons}
                                 />
                                 <View style={{alignItems:'center', justifyContent:'space-between', flexDirection:'row', flex:1}}>
-                                    <Text style={styles.pagelinks}>Password</Text>
+                                    <Text style={styles.pagelinks}>Security</Text>
                                     <Text><AntDesign name="right" size={14} color="#fff" /></Text>
                                 </View>
                             </TouchableOpacity>
@@ -63,7 +59,10 @@ const SettingsScreen = ({navigation}) => {
                         <Text style={styles.pagelinkHeader}>More</Text>
                         <View>
                             <TouchableOpacity style={styles.pageBtn} onPress={()=>navigation.navigate('FeedbackScreen')}>
-                                <MaterialCommunityIcons name="message-alert-outline" size={30} color="#fff" style={{height:28, alignSelf:'center'}}/>
+                                <Image
+                                    source={{uri:`${siteUrl}/imgs/abilities/Neural_theft.webp`}}
+                                    style={[styles.settingsIcons, {marginTop:4}]}
+                                />
                                 <View style={{alignItems:'center', justifyContent:'space-between', flexDirection:'row', flex:1}}>
                                     <Text style={styles.pagelinks}>Feedback</Text>
                                     <Text><AntDesign name="right" size={14} color="#fff" /></Text>
@@ -72,7 +71,10 @@ const SettingsScreen = ({navigation}) => {
                         </View>
                         <View>
                             <TouchableOpacity style={styles.pageBtn} onPress={()=>navigation.navigate('HelpScreen')}>
-                                <AntDesign name="questioncircleo" size={28} color="#fff" style={ {alignSelf:'center'}}/>
+                                <Image
+                                    source={{uri:`${siteUrl}/imgs/abilities/Resurrection.webp`}}
+                                    style={styles.settingsIcons}
+                                />
                                 <View style={{alignItems:'center', justifyContent:'space-between', flexDirection:'row', flex:1}}>
                                     <Text style={styles.pagelinks}>Help</Text>
                                     <Text><AntDesign name="right" size={14} color="#fff" /></Text>
@@ -96,7 +98,8 @@ const styles = StyleSheet.create({
     pagelinkHeader:{
         color:'#fff',
         fontSize:18,
-        marginBottom:10
+        marginBottom:8,
+        fontFamily:'dinnextw1g',
     },
     pageBtn:{
         flexDirection:'row'
@@ -113,8 +116,10 @@ const styles = StyleSheet.create({
         backgroundColor:'#efefefab', 
         paddingVertical:12, 
         paddingHorizontal:15, 
-        borderRadius:10,
+        // borderRadius:10,
         marginVertical:10,
+        borderWidth:1,
+        borderColor:'#fff'
     },
     logoutBtn:{
         backgroundColor:'#f62e50', 
@@ -124,6 +129,11 @@ const styles = StyleSheet.create({
     logoutText:{
         color:'#fff',
         fontSize:18
+    },
+    settingsIcons:{
+        width:28, 
+        height:28, 
+        marginTop:3
     }
 })
 

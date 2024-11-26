@@ -11,7 +11,7 @@ const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
     return ( 
-        <Tab.Navigator screenOptions={{
+        <Tab.Navigator detachInactiveScreens={false}  screenOptions={{
             tabBarShowLabel:false,
             tabBarStyle: { position: 'absolute', backgroundColor:'#000000' },
             tabBarBackground: () => (
