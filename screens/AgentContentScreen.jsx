@@ -1,13 +1,15 @@
-import React, {useEffect, useRef, useState} from 'react'
+import React, {useEffect, useRef, useState, useContext} from 'react'
 import { View,Text, StyleSheet, TouchableOpacity, ScrollView, Button, ImageBackground, Image } from 'react-native'
 import { useNavigation } from '@react-navigation/native';
 import background from '../helpers/background';
 import siteUrl from '../helpers/siteUrl';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import postData from '../helpers/axiosReq';
+import AppContext from '../helpers/context';
 
 const AgentContentScreen = ({route}) => {
 
+  const { user } = useContext(AppContext);
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
 
@@ -45,7 +47,7 @@ const AgentContentScreen = ({route}) => {
 
   const vote = async (lineupId, upVote) => {
     console.log('here');
-    const data = await postData(`${siteUrl}/api/vote`, { lineupId: lineupId, upVote:upVote });
+    const data = await postData(`${siteUrl}/api/vote`, { lineupId: lineupId, upVote:upVote, userId:user.id });
     console.log('vote response')
     console.log(data);
   }
